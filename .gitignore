@@ -1,0 +1,19 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+.astro/
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Test / tooling artifacts
+coverage/
+*.log
+.DS_Store
+
+# Generated (regenerable con db:codegen)
+src/server/db/types.generated.ts
