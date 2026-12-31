@@ -32,11 +32,11 @@ Decisiones que la suite fija y que el contrato no declara explícitamente (revis
 
 ## Tasks
 
-- T1 (S2, S3, S4, S5) — `tests/unit/domain.test.ts` (17 tests) — route: inline — commit: pending
-- T2 (S6, S7) — `tests/unit/errors.test.ts` (16 tests) — route: inline — commit: pending
-- T3 (S8) — `tests/unit/schemas.test.ts` (27 tests) — route: inline — commit: pending
-- T4 (S1, S11, S12) — stubs `Not implemented` en `lib/errors.ts`, `lib/schemas.ts`, `features/reservations/domain.ts` — route: inline — commit: pending
-- T5 (S9, S10) — RED observado y commit de tests — route: inline — commit: pending
+- T1 (S2, S3, S4, S5) — `tests/unit/domain.test.ts` (17 tests) — route: inline — commit: `119b4cb`
+- T2 (S6, S7) — `tests/unit/errors.test.ts` (16 tests) — route: inline — commit: `119b4cb`
+- T3 (S8) — `tests/unit/schemas.test.ts` (27 tests) — route: inline — commit: `119b4cb`
+- T4 (S1, S11, S12) — stubs `Not implemented` en `lib/errors.ts`, `lib/schemas.ts`, `features/reservations/domain.ts` — route: inline — commit: `119b4cb`
+- T5 (S9, S10) — RED observado y commit de tests — route: inline — commit: `119b4cb`
 
 ## Log
 
