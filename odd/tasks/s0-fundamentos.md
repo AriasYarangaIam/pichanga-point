@@ -17,11 +17,11 @@ Rama `sprint/0-fundamentos` desde `develop`. Se ejecuta porque el repositorio so
 
 ## Tasks
 
-- T1 (S7) — tests de integración de esquema, exclusión y trigger — route: inline — commit: pending
-- T2 (S1, S3) — scaffold Astro SSR estricto + Vitest + compose Postgres 16 — route: inline — commit: pending
-- T3 (S4, S2) — migración SQL idempotente, runner, puente Hono 404 — route: inline — commit: pending
-- T4 (S5) — pipeline `db:codegen` — route: inline — commit: pending
-- T5 (S6) — workflow CI typecheck/test/build — route: inline — commit: pending
+- T1 (S7) — tests de integración de esquema, exclusión y trigger — route: inline — commit: `59152e9`
+- T2 (S1, S3) — scaffold Astro SSR estricto + Vitest + compose Postgres 16 — route: inline — commit: `557ec83`
+- T3 (S4, S2) — migración SQL idempotente, runner, puente Hono 404 — route: inline — commit: `8132b54`
+- T4 (S5) — pipeline `db:codegen` — route: inline — commit: `8132b54`
+- T5 (S6) — workflow CI typecheck/test/build — route: inline — commit: `e362326`
 
 ## Log
 
@@ -66,3 +66,4 @@ Rama `sprint/0-fundamentos` desde `develop`. Se ejecuta porque el repositorio so
 
 - **L3** — Evidencia: `develop` estaba en `f45a2a2` (solo docs) con `0/0` frente a `origin/develop`; árbol sucio con `M SPRINTS.md` y `references/` sin trackear, commiteado en `develop` como `f052204`. Docker Desktop estaba detenido y se inició; `postgres:16-alpine` disponible. El puerto 5432/5433/5434 del host están ocupados por otras bases, por lo que el servicio de tests usa 5435.
 - **L4** — Evidencia RED (S0): primer `pnpm run test` con `tests/integration/db/migrations.test.ts` falló con `Cannot find module '../../../src/server/db/migrate.ts'` antes de existir migración ni runner.
+- **L5** — Evidencia GREEN (S0): `pnpm run typecheck` 10 archivos / 0 errores; `pnpm run test` 1 archivo / 5 tests verdes; `pnpm run build` completo con adaptador `@astrojs/node`; `pnpm run db:migrate` y `pnpm run db:codegen` (5 tablas introspeccionadas) en verde. `types.generated.ts` queda fuera de git por `.gitignore`.
