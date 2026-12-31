@@ -27,31 +27,33 @@ Rama `sprint/2-auth`, creada desde `develop` en `01e0fb9`.
 Puntos que requieren visto bueno antes de GREEN. La columna "Docs" indica si la decisión
 implica añadir/ajustar `docs/API.md` o `docs/BACKEND.md` (bloqueante por `SPRINTS.md` §5.2).
 
-- **D1 — Normalización de email. Requiere visto bueno. Docs: SÍ (BLOQUEANTE, `docs/API.md` §3.A).**
+**Estado: D1–D9 aprobadas por el usuario (ver L5) antes de la fase GREEN.**
+
+- **D1 (aprobada) — Normalización de email. Docs: SÍ (BLOQUEANTE, `docs/API.md` §3.A).** Precisión de implementación del usuario (L5): aplicar `trim().toLowerCase()` al email.
   `register` y `login` normalizan el email a minúsculas (`toLowerCase()`) antes de persistir y de buscar;
   el `UNIQUE` de `users.email` y los duplicados se evalúan sobre el email normalizado. La suite fija:
   register con `...@Ejemplo.COM` devuelve/guarda `...@ejemplo.com`; un segundo register con el mismo
   email en minúsculas responde `409 RESOURCE_ALREADY_EXISTS`; login con distinta capitalización responde `200`.
   Antes de GREEN hay que añadir la regla a `docs/API.md` §3.A.
 
-- **D2 — Flag `Secure` en local/tests. Requiere visto bueno. Docs: SÍ (BLOQUEANTE, `docs/BACKEND.md` §5.A).**
+- **D2 (aprobada) — Flag `Secure` en local/tests. Docs: SÍ (BLOQUEANTE, `docs/BACKEND.md` §5.A).** Aprobada manteniendo `Secure` siempre presente para conservar intactos los tests RED.
   La suite exige los 4 flags (`HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/`) y `Max-Age=2592000`
   en toda cookie `pp_session`, incluida la emitida en tests sobre `http://localhost`.
   `docs/BACKEND.md` §5.A.3 dice "`Secure` (en producción)", lo que contradice `docs/API.md` §1 y
   `SPRINTS.md` §4 S2; hay que resolver el texto en `docs/BACKEND.md` §5.A antes de GREEN
   (propuesta: `Secure` siempre presente).
 
-- **D3 — TTL de la sesión en DB. Requiere visto bueno. Docs: SÍ (BLOQUEANTE, `docs/BACKEND.md` §5.A).**
+- **D3 (aprobada) — TTL de la sesión en DB. Docs: SÍ (BLOQUEANTE, `docs/BACKEND.md` §5.A).**
   `sessions.expires_at` se fija en `NOW() + 30 días`, alineado con `Max-Age=2592000` de la cookie.
   `docs/BACKEND.md` §5.A solo menciona el `Max-Age` de la cookie; falta documentar el TTL de `sessions`.
 
-- **D4 — `logout` sin sesión y limpieza de cookie. Requiere visto bueno. Docs: NO (derivado de `docs/API.md` §3.A).**
+- **D4 (aprobada) — `logout` sin sesión y limpieza de cookie. Docs: NO (derivado de `docs/API.md` §3.A).**
   `POST /auth/logout` sin `pp_session` válida responde `401 UNAUTHORIZED` (la sección lo declara
   "Auth: Requerida") en lugar de `204` idempotente. Con sesión válida responde `204` con cuerpo vacío
   y limpia la cookie (`pp_session=` vacío con `Max-Age=0`). La suite verifica que la sesión deja de estar
   activa en DB (`expires_at > NOW()` no devuelve filas) y que reutilizar la cookie anterior da `401`.
 
-- **D5 — Reglas del middleware `same-origin`. Requiere visto bueno. Docs: SÍ (BLOQUEANTE, `docs/BACKEND.md` §3/§5).**
+- **D5 (aprobada) — Reglas del middleware `same-origin`. Docs: SÍ (BLOQUEANTE, `docs/BACKEND.md` §3/§5).** Precisión de implementación del usuario (L5): resolver el origen esperado soportando `APP_ORIGIN` o cabeceras `X-Forwarded-Proto`/`X-Forwarded-Host` detrás de proxy reverso, con fallback a `new URL(c.req.url).origin`.
   `docs/BACKEND.md` solo nombra `same-origin.ts` ("Protección CSRF / Same-Origin para mutaciones") sin
   definir el contrato. La suite fija: (a) aplica solo a métodos mutadores (`POST`, `PUT`, `PATCH`, `DELETE`);
   (b) exige `Origin` presente e idéntico al origen del request (`new URL(request.url).origin`);
@@ -59,23 +61,23 @@ implica añadir/ajustar `docs/API.md` o `docs/BACKEND.md` (bloqueante por `SPRIN
   `docs/API.md` §2 y sin ejecutar el handler; (d) `GET`, `HEAD` y `OPTIONS` no se bloquean.
   Requiere añadir la regla a `docs/BACKEND.md` antes de GREEN.
 
-- **D6 — Respuesta única para credenciales inválidas en `login`. Requiere visto bueno. Docs: SÍ (BLOQUEANTE si se documenta como contrato, `docs/API.md` §3.A).**
+- **D6 (aprobada) — Respuesta única para credenciales inválidas en `login`. Docs: SÍ (BLOQUEANTE si se documenta como contrato, `docs/API.md` §3.A).**
   Contraseña errada y email inexistente devuelven exactamente el mismo cuerpo `401 UNAUTHORIZED`
   (mismo `code` y mismo `message`) para no filtrar si el email existe. La suite compara ambos cuerpos
   y exige que sean iguales. Conviene precisarlo en `docs/API.md` §3.A antes de GREEN.
 
-- **D7 — Forma del perfil en las respuestas. Requiere visto bueno. Docs: NO.**
+- **D7 (aprobada) — Forma del perfil en las respuestas. Docs: NO.**
   La suite exige para `register` y `login` los campos documentados (`id`, `fullName`, `email`, `phone`, `role`)
   y la ausencia de `password_hash` (verificando además que el hash almacenado no aparece en el JSON).
   Para `me` exige los campos documentados (`id`, `fullName`, `role`) y la ausencia de `password_hash`,
   sin prohibir claves extra no sensibles.
 
-- **D8 — Serialización de archivos de integración. Informativa, sin cambio de contrato.**
+- **D8 (aprobada) — Serialización de archivos de integración. Informativa, sin cambio de contrato.**
   `tests/integration/db/migrations.test.ts` (S0) hace `DROP SCHEMA ... CASCADE` en `beforeAll`; al añadir
   `tests/integration/auth.test.ts` sobre la misma base `*_test`, se activa `fileParallelism: false` en
   `vitest.config.ts` para evitar carreras entre archivos. La suite de S0 no se modifica.
 
-- **D9 — Superficie de `src/server/lib/password.ts`. Requiere visto bueno. Docs: NO.**
+- **D9 (aprobada) — Superficie de `src/server/lib/password.ts`. Docs: NO.**
   La suite unitaria fija `hashPassword(password: string): Promise<string>` y
   `verifyPassword(password: string, storedHash: string): Promise<boolean>`; el formato del hash
   (sal + derivación scrypt) queda a libre elección de la implementación GREEN.
@@ -89,6 +91,11 @@ implica añadir/ajustar `docs/API.md` o `docs/BACKEND.md` (bloqueante por `SPRIN
 - T5 (S12) — Evidencia RED: S0+S1 en GREEN, S2 en RED — route: inline — commit: evidencia en L3 y L4
 - T6 (S14, S15) — Commit de tests RED — route: inline — commit: `d6a80eb` (`d6a80eb2de3f5d97faaf62a9fc09cdec61b7bf72`)
 - T7 (S13, S16) — Registro de evidencia y hash en el tracker — route: inline — commit: evidencia en L4
+- T8 (D1, D6) — Contratos primero: `docs/API.md` §3.A (normalización de email y `401 UNAUTHORIZED` idéntico sin enumeración) — route: inline — commit: docs de S2
+- T9 (D2, D3, D5) — Contratos primero: `docs/BACKEND.md` §3 (contrato `same-origin`) y §5.A (`Secure` siempre presente, `expires_at = NOW() + 30 días`) — route: inline — commit: docs de S2
+- T10 (D1–D9) — Aprobación registrada en este tracker — route: inline — commit: docs de S2
+- T11 (SPRINTS §4 S2) — GREEN: `lib/password.ts`, `lib/session.ts`, `middleware/{auth,same-origin}.ts`, `features/auth/*` y montaje en `src/server/app.ts` — route: inline — commit: implementación S2
+- T12 (SPRINTS §2.6, §2.7) — Puerta completa: `typecheck`, `test` (84 tests, diferencial S0+S1 en verde) y `build` — route: inline — commit: evidencia en L7
 
 ## Log
 
@@ -128,3 +135,35 @@ implica añadir/ajustar `docs/API.md` o `docs/BACKEND.md` (bloqueante por `SPRIN
 - **L2** — Estado inicial verificado: `develop` en `01e0fb9` (merge PR #2), árbol limpio, `pnpm run test` → `Test Files 4 passed (4)`, `Tests 65 passed (65)`; contenedor `pichanga-point-db` (Postgres 16) healthy en el puerto 5435. Inspección previa: `src/server/app.ts` solo monta `basePath('/_api/v1')` con `notFound` 404 vacío; `src/server/lib/errors.ts` y `src/server/lib/schemas.ts` completos de S1; `src/pages/_api/[...path].ts` delega en `app.fetch`; `vitest.config.ts` no serializa archivos y `tests/integration/db/migrations.test.ts` hace `DROP SCHEMA ... CASCADE` en `beforeAll`. Rama `sprint/2-auth` creada desde `develop`.
 - **L3** — Evidencia RED: `pnpm run test` → `Test Files 2 failed | 4 passed (6)`, `Tests 19 failed | 65 passed (84)`; S0+S1 (65) en GREEN y los 19 tests nuevos de S2 (16 de integración + 3 unitarios) en RED. Los 16 fallos de integración son `AssertionError: expected 404 to be 201/401/403/400` (la app de S1 solo responde 404 vacío) y los 3 unitarios son `Error: Not implemented` del stub `src/server/lib/password.ts`. Sin `skip`, `only` ni `todo`. `pnpm run typecheck` → 19 archivos, 0 errores, 0 warnings, 0 hints. Segunda ejecución de `pnpm run test` idéntica (suite idempotente; limpieza por prefijo `s2-auth-%`). `fileParallelism: false` en `vitest.config.ts` deja `maxWorkers = 1` y evita carreras con el `DROP SCHEMA` de S0.
 - **L4** — Commit de tests RED en la rama `sprint/2-auth`: `d6a80eb` (`d6a80eb2de3f5d97faaf62a9fc09cdec61b7bf72`) con mensaje `test(s2): add RED unit and integration tests for auth slice`. Incluye `tests/unit/password.test.ts`, `tests/integration/auth.test.ts`, el stub `Not implemented` de `src/server/lib/password.ts`, `fileParallelism: false` en `vitest.config.ts` y este tracker. Sin push ni PR; `odd/tasks/s1-contratos-dominio.md` intacto y ramas de sprints anteriores conservadas. Queda pendiente el visto bueno de las decisiones D1–D9 (D1, D2, D3, D5 y D6 bloqueantes por `SPRINTS.md` §5.2) antes de GREEN.
+- **L5** — Aprobación y orden del usuario para GREEN:
+
+  > Apruebo las decisiones D1 a D9 (manteniendo D2 con `Secure` siempre presente para conservar intactos los tests RED, con dos precisiones de implementación que no alteran los tests: en D1 aplicar `trim().toLowerCase()` al email, y en D5 resolver el origen esperado soportando `APP_ORIGIN` o cabeceras `X-Forwarded-Proto`/`X-Forwarded-Host` detrás de proxy reverso con fallback a `new URL(c.req.url).origin`).
+  >
+  > Procede con la fase GREEN del Sprint 2 en la rama `sprint/2-auth` siguiendo `SPRINTS.md` (§1, §2, §4 S2 y §5.2).
+  >
+  > Ejecuta estrictamente en este orden:
+  >
+  > 1. Actualización de contratos y tracker (commit separado antes de implementar):
+  >    - `docs/API.md` §3.A: documenta D1 (normalización de email a minúsculas en `register`/`login`) y D6 (`401 UNAUTHORIZED` idéntico en `code` y `message` para contraseña errada o email inexistente, sin enumeración).
+  >    - `docs/BACKEND.md` (§3 y §5.A): documenta D2 (`Secure` siempre presente en `pp_session`), D3 (`sessions.expires_at = NOW() + 30 días` alineado con `Max-Age=2592000`) y D5 (contrato de `same-origin` para `POST/PUT/PATCH/DELETE`, exigiendo `Origin` igual al origen efectivo y devolviendo `403 FORBIDDEN` si falta, es `null` o es cruzado; `GET/HEAD/OPTIONS` pasan).
+  >    - Marca D1–D9 como aprobadas en `odd/tasks/s2-auth.md`.
+  >    - Commit de documentación/contratos (ej. `docs(s2): align API and backend contracts with approved auth decisions`).
+  >
+  > 2. Implementación mínima del slice `auth` para pasar todos los tests a GREEN:
+  >    - `src/server/lib/password.ts`: `hashPassword` y `verifyPassword` usando `node:crypto` `scrypt` con sal aleatoria única por hash y comparación en tiempo constante (`timingSafeEqual`).
+  >    - `src/server/lib/session.ts`: generación de token aleatorio de 32 bytes, almacenamiento exclusivo de su hash SHA-256 en `sessions` con `expires_at = NOW() + 30 days`, serialización/limpieza de cookie `pp_session` (`HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/`, `Max-Age=2592000` / `Max-Age=0`) y revocación/consulta filtrando `expires_at > NOW()`.
+  >    - `src/server/middleware/same-origin.ts`: validación de `Origin` en métodos mutadores según D5.
+  >    - `src/server/middleware/auth.ts`: lectura de cookie `pp_session`, validación en PostgreSQL e inyección del usuario autenticado en el contexto de Hono.
+  >    - `src/server/features/auth/*`: handlers de `register`, `login`, `logout` y `me` conectados al puente Hono en `/_api/v1/auth/*` reutilizando `src/server/lib/schemas.ts` y `src/server/lib/errors.ts`.
+  >
+  > 3. Verificación completa y cierre local de `sprint/2-auth`:
+  >    - Ejecuta la puerta completa: `pnpm run typecheck`, `pnpm run test` (los 84 tests en GREEN contra PostgreSQL 16 real) y `pnpm run build`.
+  >    - Verifica el diferencial (`SPRINTS.md` §2.6): los tests de S0 y S1 siguen en verde sin regresiones.
+  >    - Haz el commit de implementación con Conventional Commits (ej. `feat(s2): implement auth slice, session management and same-origin middleware`).
+  >    - Actualiza el checklist de Definición de Hecho en `odd/tasks/s2-auth.md`.
+  >    - NO hagas push, merge ni abras PR todavía; déjalo listo en `sprint/2-auth` para revisión.
+  >
+  > Restricciones estrictas:
+  > - PROHIBIDO modificar, relajar, omitir (`skip`/`only`/`todo`) o debilitar cualquiera de los 19 tests RED ni los 65 tests previos. Si surge una contradicción real con el contrato, detente y repórtalo.
+  > - NO toques módulos fuera de S2 (`catalog`, `reservations`, `admin`, `events`, frontend ni migraciones SQL).
+  > - Al terminar, muestra solo: archivos creados/modificados, resultados de `typecheck` / `test` / `build`, hashes de los commits generados y el checklist de Definición de Hecho de S2.
