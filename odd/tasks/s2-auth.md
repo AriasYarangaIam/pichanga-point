@@ -83,11 +83,12 @@ implica añadir/ajustar `docs/API.md` o `docs/BACKEND.md` (bloqueante por `SPRIN
 ## Tasks
 
 - T1 (S1, S2) — Verificación de `develop` en `01e0fb9` (4 archivos / 65 tests verdes) y rama `sprint/2-auth` — route: inline — commit: evidencia en L2
-- T2 (S13) — Tracker `odd/tasks/s2-auth.md` con Specs, Decisiones, Tasks y Log — route: inline — commit: `pending`
-- T3 (S3, D9) — Stub `Not implemented` de `src/server/lib/password.ts` + `tests/unit/password.test.ts` (3 tests) — route: inline — commit: `pending`
-- T4 (S4–S11, D8) — `tests/integration/auth.test.ts` (16 tests) contra Postgres real + `fileParallelism: false` — route: inline — commit: `pending`
-- T5 (S12) — Evidencia RED: S0+S1 en GREEN, S2 en RED — route: inline — commit: evidencia en L4
-- T6 (S14, S15) — Commit de tests RED — route: inline — commit: `pending`
+- T2 (S13) — Tracker `odd/tasks/s2-auth.md` con Specs, Decisiones, Tasks y Log — route: inline — commit: `d6a80eb`
+- T3 (S3, D9) — Stub `Not implemented` de `src/server/lib/password.ts` + `tests/unit/password.test.ts` (3 tests) — route: inline — commit: `d6a80eb`
+- T4 (S4–S11, D8) — `tests/integration/auth.test.ts` (16 tests) contra Postgres real + `fileParallelism: false` — route: inline — commit: `d6a80eb`
+- T5 (S12) — Evidencia RED: S0+S1 en GREEN, S2 en RED — route: inline — commit: evidencia en L3 y L4
+- T6 (S14, S15) — Commit de tests RED — route: inline — commit: `d6a80eb` (`d6a80eb2de3f5d97faaf62a9fc09cdec61b7bf72`)
+- T7 (S13, S16) — Registro de evidencia y hash en el tracker — route: inline — commit: evidencia en L4
 
 ## Log
 
@@ -126,3 +127,4 @@ implica añadir/ajustar `docs/API.md` o `docs/BACKEND.md` (bloqueante por `SPRIN
 
 - **L2** — Estado inicial verificado: `develop` en `01e0fb9` (merge PR #2), árbol limpio, `pnpm run test` → `Test Files 4 passed (4)`, `Tests 65 passed (65)`; contenedor `pichanga-point-db` (Postgres 16) healthy en el puerto 5435. Inspección previa: `src/server/app.ts` solo monta `basePath('/_api/v1')` con `notFound` 404 vacío; `src/server/lib/errors.ts` y `src/server/lib/schemas.ts` completos de S1; `src/pages/_api/[...path].ts` delega en `app.fetch`; `vitest.config.ts` no serializa archivos y `tests/integration/db/migrations.test.ts` hace `DROP SCHEMA ... CASCADE` en `beforeAll`. Rama `sprint/2-auth` creada desde `develop`.
 - **L3** — Evidencia RED: `pnpm run test` → `Test Files 2 failed | 4 passed (6)`, `Tests 19 failed | 65 passed (84)`; S0+S1 (65) en GREEN y los 19 tests nuevos de S2 (16 de integración + 3 unitarios) en RED. Los 16 fallos de integración son `AssertionError: expected 404 to be 201/401/403/400` (la app de S1 solo responde 404 vacío) y los 3 unitarios son `Error: Not implemented` del stub `src/server/lib/password.ts`. Sin `skip`, `only` ni `todo`. `pnpm run typecheck` → 19 archivos, 0 errores, 0 warnings, 0 hints. Segunda ejecución de `pnpm run test` idéntica (suite idempotente; limpieza por prefijo `s2-auth-%`). `fileParallelism: false` en `vitest.config.ts` deja `maxWorkers = 1` y evita carreras con el `DROP SCHEMA` de S0.
+- **L4** — Commit de tests RED en la rama `sprint/2-auth`: `d6a80eb` (`d6a80eb2de3f5d97faaf62a9fc09cdec61b7bf72`) con mensaje `test(s2): add RED unit and integration tests for auth slice`. Incluye `tests/unit/password.test.ts`, `tests/integration/auth.test.ts`, el stub `Not implemented` de `src/server/lib/password.ts`, `fileParallelism: false` en `vitest.config.ts` y este tracker. Sin push ni PR; `odd/tasks/s1-contratos-dominio.md` intacto y ramas de sprints anteriores conservadas. Queda pendiente el visto bueno de las decisiones D1–D9 (D1, D2, D3, D5 y D6 bloqueantes por `SPRINTS.md` §5.2) antes de GREEN.
