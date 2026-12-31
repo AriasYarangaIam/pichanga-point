@@ -59,6 +59,21 @@ Estas reglas son bloqueantes para cualquier merge a `DEVELOP`. Un test que no la
 | S10 | Panel B2B | S6, S7 | `/panel`, `/panel/canchas` |
 | S11 | Cierre MVP | Todos | Endurecimiento, auditoría UX, release a `main` |
 
+### 3.1 Jerarquía de autoridad y plan de UI/Frontend
+
+Toda tarea de UI/Frontend (S7–S10) obedece esta jerarquía, sin excepciones:
+
+1. **`docs/FRONTEND.md` manda en arquitectura técnica:** Astro SSR, islas Preact + Signals (`client:load`/`client:visible`), Hono RPC como único cliente de datos, componentes estáticos en `.astro`, filtros y paginado por URL, cero JS innecesario.
+2. **`docs/DESIGN.md` manda en tokens de color, estados semánticos, tipografía, secciones y copy:** cero jerga técnica visible, áreas táctiles ≥ 44px, `tabular-nums`, 12 complejos por página y 10 reservas por página.
+3. **`references/` + `references/README.md` mandan únicamente en layout y densidad visual** al trabajar con la skill `Impeccable`; nunca en paleta, tipografía, copy ni funcionalidades. `references/README.md` mapea cada captura a su vista; **"Mis Reservas" no tiene referencia visual**.
+4. **Secuencia obligatoria de construcción** (cada paso hereda componentes reales del anterior):
+   - a) Tokens visuales, tipografía y layout base (header/navegación móvil y desktop).
+   - b) Catálogo B2C y filtros (`01-catalogo-mobile.png`).
+   - c) Detalle de cancha + isla de Selector de horarios con SSE (`02-selector-horarios-mobile.png`).
+   - d) Vista "Mis Reservas" (sin referencia: solo `docs/DESIGN.md` y componentes de b y c).
+   - e) Panel B2B con grilla semanal y drawer de gestión (`03-panel-b2b-grilla-desktop.png`).
+5. **Criterio de cierre de cada tarea de UI:** verificación visual en móvil (`390x844`) y desktop (`1440x900`), cumplimiento de `docs/DESIGN.md` y ausencia total de términos técnicos en los textos de la interfaz.
+
 ## 4. Sprints en detalle
 
 ### S0 — Fundamentos e infraestructura
@@ -140,7 +155,11 @@ Estas reglas son bloqueantes para cualquier merge a `DEVELOP`. Un test que no la
 
 ### S7 — Frontend base + catálogo público
 **Módulo:** `src/styles/global.css`, `src/layouts/*`, `src/components/*`, `src/pages/index.astro`, `src/islands/CatalogFilters.tsx`, `src/lib/{api,format}.ts`.
-- **Alcance:** tokens de `docs/DESIGN.md` en Tailwind v4; `BaseLayout` + `BottomNav`; `/` con grilla de complejos, `VenueCard` (5 datos exactos), `PriceBadge` ("Referencial"), paginado SSR de 12; filtros y deporte por URL (`?district=&sport=&page=`); `format.ts` (céntimos → `S/ 120`, hora Lima, `tabular-nums`).
+- **Autoridad UI:** `docs/FRONTEND.md` (técnica) > `docs/DESIGN.md` (tokens, estados, copy) > `references/README.md` (solo layout y densidad con la skill `Impeccable`).
+- **Tareas UI (en orden):**
+  - a) Tokens de `docs/DESIGN.md` en Tailwind v4; tipografía `Inter` con `tabular-nums`; `BaseLayout`, header y navegación móvil (`BottomNav`) y desktop.
+  - b) Catálogo B2C `/` con grilla de complejos (móvil 1 / tablet 2 / desktop 3 columnas), `VenueCard` (5 datos exactos), `PriceBadge` ("Referencial"), `Pagination` SSR de 12; filtros y deporte por URL (`?district=&sport=&page=`); `format.ts` (céntimos → `S/ 120`, hora Lima, `tabular-nums`). Layout y densidad según `01-catalogo-mobile.png` vía `references/README.md`.
+- **Cierre de cada tarea UI:** verificación visual en móvil (`390x844`) y desktop (`1440x900`), cumplimiento de `docs/DESIGN.md` y ausencia total de términos técnicos en los textos de la interfaz.
 - **Fuera de alcance:** `/canchas/*`, `/panel/*`, islas de reserva, endpoints nuevos.
 - **Tests primero (RED)** — `tests/unit/frontend/format.test.ts` + `tests/unit/frontend/catalog-url.test.ts` (lógica de islas, sin DOM pesado):
   - Formato de moneda: `12000 → "S/ 120"`, `12500 → "S/ 125.50"`, `0 → "Gratis"`. Hora UTC → Lima correcta en ambos lados de medianoche.
@@ -150,7 +169,9 @@ Estas reglas son bloqueantes para cualquier merge a `DEVELOP`. Un test que no la
 
 ### S8 — Experiencia de reserva
 **Módulo:** `src/pages/canchas/[slug].astro`, `src/islands/{BookingGrid,LockCheckoutSheet}.tsx`.
-- **Alcance:** ficha de complejo (cabecera, Maps, teléfono), selector de cancha, tira de 7 días, grilla 07:00–23:00 con estados del §2 de `docs/DESIGN.md`; barra inferior sticky; Bottom Sheet con reloj 10:00 y confirmación; hidratación con datos SSR iniciales; SSE por cancha.
+- **Autoridad UI:** `docs/FRONTEND.md` (técnica) > `docs/DESIGN.md` (tokens, estados, copy) > `references/README.md` (solo layout y densidad con la skill `Impeccable`).
+- **Tarea UI (c):** ficha de complejo (cabecera, Maps, teléfono), selector de cancha, tira de 7 días, grilla 07:00–23:00 con estados del §2 de `docs/DESIGN.md`; barra inferior sticky; `LockCheckoutSheet` con reloj 10:00 y confirmación; hidratación con datos SSR iniciales; SSE por cancha. Layout y densidad según `02-selector-horarios-mobile.png` vía `references/README.md`; sin calendario mensual ni funciones ajenas al MVP.
+- **Cierre de tarea UI:** verificación visual en móvil (`390x844`) y desktop (`1440x900`), cumplimiento de `docs/DESIGN.md` y ausencia total de términos técnicos en los textos de la interfaz.
 - **Fuera de alcance:** backend (contratos congelados en S4/S5), panel, auth UI.
 - **Tests primero (RED)** — `tests/unit/frontend/booking-grid.test.ts` (máquina de estados de la isla, Postgres real en el extremo vía S4/S5 ya probados):
   - Llegada de `slot_updated` cambia **solo** la celda afectada en el Signal (las demás no re-renderizan).
@@ -161,7 +182,11 @@ Estas reglas son bloqueantes para cualquier merge a `DEVELOP`. Un test que no la
 
 ### S9 — Cuenta y mis reservas
 **Módulo:** `src/pages/{login,registro,mis-reservas}.astro`, `src/islands/AuthForm.tsx`.
-- **Alcance:** formularios con validación instantánea y errores en lenguaje de usuario; `/mis-reservas`: próximas pichangas con cancelación + historial paginado de 10 (`docs/DESIGN.md` §3).
+- **Autoridad UI:** `docs/FRONTEND.md` (técnica) > `docs/DESIGN.md` (tokens, estados, copy) > `references/README.md`; esta vista no tiene referencia visual.
+- **Tareas UI:**
+  - Acceso (pre-requisito de `PLAYER`, scope vigente): `AuthForm` en `/login` y `/registro` con validación instantánea y errores en lenguaje de usuario.
+  - d) Vista "Mis Reservas" (`/mis-reservas`): próximas pichangas con cancelación + historial paginado de 10 (`docs/DESIGN.md` §3). Derivada estrictamente de `docs/DESIGN.md` §3 (Página 3) y `docs/FRONTEND.md`, reutilizando tokens, bordes `1px`, badges y anatomía de tarjetas de `VenueCard`/`PriceBadge` (S7-b) y del selector de horarios (S8-c); sin referencia externa y sin improvisar estilos.
+- **Cierre de cada tarea UI:** verificación visual en móvil (`390x844`) y desktop (`1440x900`), cumplimiento de `docs/DESIGN.md` y ausencia total de términos técnicos en los textos de la interfaz.
 - **Fuera de alcance:** backend (S2/S4 congelados), panel, catálogo.
 - **Tests primero (RED)** — `tests/unit/frontend/auth-form.test.ts` + `tests/integration/my-reservations-ui.test.ts` (vía cliente RPC contra Postgres real):
   - Validación: email inválido, password corto, teléfono requerido — mensajes del formulario, nunca códigos HTTP.
@@ -171,7 +196,9 @@ Estas reglas son bloqueantes para cualquier merge a `DEVELOP`. Un test que no la
 
 ### S10 — Panel B2B
 **Módulo:** `src/layouts/AdminLayout.astro`, `src/pages/panel/*`, `src/islands/admin/*`.
-- **Alcance:** agenda por cancha y fecha con datos del jugador (nombre, teléfono, llamar/WhatsApp), resumen del día (*N horas reservadas · M libres*), bloqueo manual en 2 clics (§2 de `docs/DESIGN.md`), editor de tarifas con guardado y estado verificado.
+- **Autoridad UI:** `docs/FRONTEND.md` (técnica) > `docs/DESIGN.md` (tokens, estados, copy) > `references/README.md` (solo layout y densidad con la skill `Impeccable`).
+- **Tarea UI (e):** `AdminLayout`, `/panel` con agenda semanal por cancha y fecha, resumen del día (*N horas reservadas · M libres*), datos del jugador (nombre, teléfono, llamar/WhatsApp), bloqueo manual en 2 clics mediante drawer de gestión y `/panel/canchas` con editor de tarifas y estado verificado. Layout y densidad según `03-panel-b2b-grilla-desktop.png` vía `references/README.md`, usando tokens, azul marino y estados de `docs/DESIGN.md` §3 (nunca la paleta de la captura).
+- **Cierre de tarea UI:** verificación visual en móvil (`390x844`) y desktop (`1440x900`), cumplimiento de `docs/DESIGN.md` y ausencia total de términos técnicos en los textos de la interfaz.
 - **Fuera de alcance:** backend (S6 congelado), sitio público.
 - **Tests primero (RED)** — `tests/unit/frontend/admin-schedule.test.ts` + integración vía RPC:
   - Bloqueo manual crea `BLOCKED_BY_ADMIN` con invitado; solapado → mensaje humano de conflicto.

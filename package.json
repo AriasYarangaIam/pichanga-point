@@ -1,0 +1,36 @@
+{
+  "name": "pichanga-point",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.28.6",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "typecheck": "astro check && tsc --noEmit",
+    "test": "vitest run",
+    "db:up": "docker compose up -d --wait",
+    "db:down": "docker compose down",
+    "db:migrate": "node scripts/db-migrate.ts",
+    "db:codegen": "node scripts/db-codegen.ts"
+  },
+  "dependencies": {
+    "@astrojs/node": "^11.2.3",
+    "astro": "^7.5.5",
+    "hono": "^5.0.6",
+    "kysely": "^0.29.10",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
+    "kysely-codegen": "^0.20.0",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  }
+}
