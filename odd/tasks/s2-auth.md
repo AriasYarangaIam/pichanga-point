@@ -91,10 +91,10 @@ implica añadir/ajustar `docs/API.md` o `docs/BACKEND.md` (bloqueante por `SPRIN
 - T5 (S12) — Evidencia RED: S0+S1 en GREEN, S2 en RED — route: inline — commit: evidencia en L3 y L4
 - T6 (S14, S15) — Commit de tests RED — route: inline — commit: `d6a80eb` (`d6a80eb2de3f5d97faaf62a9fc09cdec61b7bf72`)
 - T7 (S13, S16) — Registro de evidencia y hash en el tracker — route: inline — commit: evidencia en L4
-- T8 (D1, D6) — Contratos primero: `docs/API.md` §3.A (normalización de email y `401 UNAUTHORIZED` idéntico sin enumeración) — route: inline — commit: docs de S2
-- T9 (D2, D3, D5) — Contratos primero: `docs/BACKEND.md` §3 (contrato `same-origin`) y §5.A (`Secure` siempre presente, `expires_at = NOW() + 30 días`) — route: inline — commit: docs de S2
-- T10 (D1–D9) — Aprobación registrada en este tracker — route: inline — commit: docs de S2
-- T11 (SPRINTS §4 S2) — GREEN: `lib/password.ts`, `lib/session.ts`, `middleware/{auth,same-origin}.ts`, `features/auth/*` y montaje en `src/server/app.ts` — route: inline — commit: implementación S2
+- T8 (D1, D6) — Contratos primero: `docs/API.md` §3.A (normalización de email y `401 UNAUTHORIZED` idéntico sin enumeración) — route: inline — commit: `e311808`
+- T9 (D2, D3, D5) — Contratos primero: `docs/BACKEND.md` §3 (contrato `same-origin`) y §5.A (`Secure` siempre presente, `expires_at = NOW() + 30 días`) — route: inline — commit: `e311808`
+- T10 (D1–D9) — Aprobación registrada en este tracker — route: inline — commit: `e311808`
+- T11 (SPRINTS §4 S2) — GREEN: `lib/password.ts`, `lib/session.ts`, `middleware/{auth,same-origin}.ts`, `features/auth/*`, `db/client.ts` y montaje en `src/server/app.ts` — route: inline — commit: `ad4c382`
 - T12 (SPRINTS §2.6, §2.7) — Puerta completa: `typecheck`, `test` (84 tests, diferencial S0+S1 en verde) y `build` — route: inline — commit: evidencia en L7
 
 ## Log
@@ -167,3 +167,14 @@ implica añadir/ajustar `docs/API.md` o `docs/BACKEND.md` (bloqueante por `SPRIN
   > - PROHIBIDO modificar, relajar, omitir (`skip`/`only`/`todo`) o debilitar cualquiera de los 19 tests RED ni los 65 tests previos. Si surge una contradicción real con el contrato, detente y repórtalo.
   > - NO toques módulos fuera de S2 (`catalog`, `reservations`, `admin`, `events`, frontend ni migraciones SQL).
   > - Al terminar, muestra solo: archivos creados/modificados, resultados de `typecheck` / `test` / `build`, hashes de los commits generados y el checklist de Definición de Hecho de S2.
+- **L6** — Contratos primero (commit separado antes de implementar): `e311808` (`e311808edb05acaec486049b60c55edf0c7a5d70`) con mensaje `docs(s2): align API and backend contracts with approved auth decisions`. Incluye `docs/API.md` §3.A (D1 normalización `trim().toLowerCase()` en register/login y D6 `401 UNAUTHORIZED` idéntico sin enumeración), `docs/BACKEND.md` §3 (contrato `same-origin` D5 con `APP_ORIGIN` / `X-Forwarded-Proto`+`X-Forwarded-Host` / `new URL(c.req.url).origin`) y §5.A (D2 `Secure` siempre presente, D3 `expires_at = NOW() + 30 días`), y la aprobación D1–D9 en este tracker.
+- **L7** — Evidencia GREEN y puerta completa (SPRINTS.md §2.6, §2.7): `pnpm run typecheck` → 28 archivos, 0 errores, 0 warnings, 0 hints; `pnpm run test` → `Test Files 6 passed (6)`, `Tests 84 passed (84)` contra PostgreSQL 16 real (`pichanga-point-db` en 5435); diferencial S0+S1 → `Test Files 4 passed (4)`, `Tests 65 passed (65)` sin regresiones; `pnpm run build` → `Complete!` con adaptador `@astrojs/node`. `git diff --name-only e7b831b -- tests vitest.config.ts` vacío: ni los 19 tests RED ni los 65 previos se modificaron. Sin cambios en `catalog`, `reservations`, `admin`, `events`, frontend ni migraciones SQL. Commit de implementación: `ad4c382` (`ad4c38242141aae5044b34ea845e85161bd7889b`) con mensaje `feat(s2): implement auth slice, session management and same-origin middleware`.
+
+## Definición de Hecho (SPRINTS.md §2)
+
+- [x] Tests RED escritos primero y commiteados antes que la implementación (`d6a80eb` antes de `e311808` y `ad4c382`).
+- [x] Todos los tests del sprint en GREEN contra Postgres real: 84/84 (19 de S2 + 65 de S0/S1).
+- [ ] `typecheck` + `test` + `build` verdes en CI de la rama del sprint — local verde; CI pendiente porque se pidió no hacer push ni PR.
+- [x] Cero modificaciones de módulos fuera del alcance del sprint.
+- [x] `docs/API.md` y `docs/BACKEND.md` actualizados con las decisiones aprobadas D1, D2, D3, D5 y D6.
+- [ ] PR abierto hacia `DEVELOP` con el diff revisable y el checklist marcado — diferido por instrucción del usuario; rama `sprint/2-auth` lista para revisión local.
