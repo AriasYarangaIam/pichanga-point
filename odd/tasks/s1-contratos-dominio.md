@@ -19,13 +19,13 @@ Rama `sprint/1-contracts-domain`, apilada sobre `sprint/0-fundamentos` porque la
 - **S12** — "NO montes endpoints, NO toques migraciones/DB, NO agregues middlewares de sesión ni código de frontend."
 - **S13** — "Al terminar, muestra solo: la rama activa, los archivos de test creados, la salida resumida de `pnpm run test` en RED y el hash del commit. Detente aquí para revisión antes de pasar a implementación (GREEN)."
 
-Decisiones que la suite fija y que el contrato no declara explícitamente (revisar antes de GREEN):
+Decisiones que la suite fija y que el contrato no declara explícitamente (D1–D5 aprobadas sin cambios antes de GREEN — ver L5):
 
-- **D1** — `docs/API.md` §2 no define código para una transición de estado inválida: la suite fija `INVALID_STATE_TRANSITION` (HTTP 409). Requiere fila nueva en `docs/API.md` §2 antes de GREEN (SPRINTS §5.2, §8.2). `LOCK_EXPIRED` (410) queda para el slice de S4 (confirmar un `LOCKED` vencido), no para la máquina de estados.
-- **D2** — Registro: `password` con longitud mínima 8; `fullName` y `phone` no vacíos; `email` con formato. `login` solo exige `password` no vacío.
-- **D3** — `POST /admin/fields/:fieldId/block`: `guestName` obligatorio; `guestPhone` y `notes` opcionales (columnas nullable en `docs/DATABASE.md` §3), aunque el ejemplo de `docs/API.md` §3.D muestre las tres.
-- **D4** — `PATCH /admin/reservations/:id/status` admite únicamente `status: "CANCELLED"` ("cancelar una reserva o liberar un bloqueo manual").
-- **D5** — Los esquemas viven en un único módulo compartido `src/server/lib/schemas.ts` ("esquemas TypeBox compartidos").
+- **D1 (aprobada)** — `docs/API.md` §2 no define código para una transición de estado inválida: la suite fija `INVALID_STATE_TRANSITION` (HTTP 409). Requiere fila nueva en `docs/API.md` §2 antes de GREEN (SPRINTS §5.2, §8.2). `LOCK_EXPIRED` (410) queda para el slice de S4 (confirmar un `LOCKED` vencido), no para la máquina de estados.
+- **D2 (aprobada)** — Registro: `password` con longitud mínima 8; `fullName` y `phone` no vacíos; `email` con formato. `login` solo exige `password` no vacío.
+- **D3 (aprobada)** — `POST /admin/fields/:fieldId/block`: `guestName` obligatorio; `guestPhone` y `notes` opcionales (columnas nullable en `docs/DATABASE.md` §3), aunque el ejemplo de `docs/API.md` §3.D muestre las tres.
+- **D4 (aprobada)** — `PATCH /admin/reservations/:id/status` admite únicamente `status: "CANCELLED"` ("cancelar una reserva o liberar un bloqueo manual").
+- **D5 (aprobada)** — Los esquemas viven en un único módulo compartido `src/server/lib/schemas.ts` ("esquemas TypeBox compartidos").
 - **D6** — Horizonte: 14 días es el borde permitido ("no supere el horizonte máximo"); 15 días es inválido.
 - **D7** — Superficie pública del Functional Core: `canTransition`, `assertTransition`, `validateSlotRange({startAt,endAt,now})`, `priceCentsForSlot({startAt,endAt,hourlyPriceCents})`, `isReferentialPrice(isPriceVerified)`.
 - **D8** — `errorHandler` registra el error no controlado con `console.error` además de responder `500 INTERNAL_SERVER_ERROR`.
@@ -37,6 +37,9 @@ Decisiones que la suite fija y que el contrato no declara explícitamente (revis
 - T3 (S8) — `tests/unit/schemas.test.ts` (27 tests) — route: inline — commit: `119b4cb`
 - T4 (S1, S11, S12) — stubs `Not implemented` en `lib/errors.ts`, `lib/schemas.ts`, `features/reservations/domain.ts` — route: inline — commit: `119b4cb`
 - T5 (S9, S10) — RED observado y commit de tests — route: inline — commit: `119b4cb`
+- T6 (D1–D5) — Contratos primero: `docs/API.md` §2 (fila `INVALID_STATE_TRANSITION` 409 y códigos ya exigidos por la suite) + precisiones D2–D4, y alineación de la ruta de esquemas (D5) en `ARCHITECTURE.md` y `docs/BACKEND.md` — route: inline — commit: `pendiente`
+- T7 (S3–S8, S11, S12) — GREEN: `src/server/lib/errors.ts`, `src/server/lib/schemas.ts`, `src/server/features/reservations/domain.ts` — route: inline — commit: `pendiente`
+- T8 (SPRINTS §2.7) — Puerta de PR: `pnpm run typecheck`, `pnpm run test` (S0 incluida), `pnpm run build` — route: inline — commit: evidencia en L6
 
 ## Log
 
@@ -44,3 +47,4 @@ Decisiones que la suite fija y que el contrato no declara explícitamente (revis
 - **L2** — Respuesta del usuario ante los bloqueos: "Commitear en develop y luego ramificar" y "Entonces realiza S0". S0 se completó en `sprint/0-fundamentos` (commits `59152e9`, `557ec83`, `8132b54`, `e362326`, `3f00238`).
 - **L3** — Evidencia RED: `pnpm run test` → `Test Files 3 failed | 1 passed (4)`, `Tests 60 failed | 5 passed (65)`; los 60 fallos son `Error: Not implemented` de los stubs; los 5 verdes son la suite de integración de S0. Sin `skip`, `only` ni `todo`. `pnpm run typecheck` → 16 archivos, 0 errores.
 - **L4** — Interface nueva: `@sinclair/typebox` 0.34.52 añadido como dependencia (los tests importan `Value.Check`/`Value.Assert` del contrato).
+- **L5** — Aprobación y orden del usuario: "Apruebo las decisiones D1, D2, D3, D4 y D5 sin cambios. Procede con la fase GREEN del Sprint 1 siguiendo `SPRINTS.md` (§1, §2, §4 S1 y §5.2)." Orden exigido: (1) ajuste de contratos en `docs/API.md` §2 con fila `INVALID_STATE_TRANSITION` (409) y precisiones D2–D4 sin ambigüedad, alineación de la ruta de esquemas (D5) en docs y commit separado de docs; (2) implementación mínima de `errors.ts`, `schemas.ts` y `domain.ts`; (3) puerta de PR (`typecheck`, `test`, `build`) y commit de implementación. Sin merge ni push a `main` ni a `DEVELOP`. Restricciones: prohibido modificar, relajar u omitir (`skip`/`todo`) los tests RED; sin rutas Hono, sin middlewares de sesión, sin migraciones SQL, sin frontend.

@@ -54,7 +54,7 @@ Estas restricciones son decisiones tomadas, no sugerencias: cualquier cambio req
 ### 3.2 BFF Interno (`/_api/v1/*`, Hono)
 - No es una API pública: **same-origin** sin CORS, sesión por cookie `pp_session` (`HttpOnly`, `Secure`, `SameSite=Lax`).
 - Valida entradas con **TypeBox**; exporta `AppType` para el RPC tipado del frontend.
-- Organizado por **Vertical Slices** (`src/server/features/`): auth, catalog, reservations, admin, events. Cada slice contiene esquema, dominio, handler y sub-router.
+- Organizado por **Vertical Slices** (`src/server/features/`): auth, catalog, reservations, admin, events. Los esquemas TypeBox de entrada viven en un único módulo compartido `src/server/lib/schemas.ts`; cada slice contiene su dominio, handler y sub-router.
 - **Functional Core, Imperative Shell:** reglas de negocio (máquina de estados, validación de rangos, precios) en funciones puras sin DB ni HTTP; Kysely y Hono viven en el borde.
 - Errores con formato único `{ "error": { "code", "message" } }` vía `app.onError`; los códigos Postgres (`23P01`, `23505`) se traducen a códigos de negocio (`SLOT_ALREADY_TAKEN`, `RESOURCE_ALREADY_EXISTS`).
 
@@ -98,7 +98,7 @@ Token de 32 bytes (`crypto.randomBytes`) en la cookie; en `sessions` se guarda s
 | `src/server/app.ts` | Ensamblaje de Hono, middlewares globales y exportación de `AppType` |
 | `src/server/features/` | Vertical Slices: `auth`, `catalog`, `reservations`, `admin`, `events` |
 | `src/server/db/` | Cliente Kysely singleton, `types.generated.ts`, listener `LISTEN/NOTIFY` |
-| `src/server/lib/` | `errors.ts`, `password.ts`, `session.ts`, `time.ts` (UTC ↔ America/Lima) |
+| `src/server/lib/` | `errors.ts`, `schemas.ts` (esquemas TypeBox compartidos), `password.ts`, `session.ts`, `time.ts` (UTC ↔ America/Lima) |
 | `src/server/middleware/` | `auth.ts`, `require-role.ts`, `same-origin.ts` |
 | `src/pages/` + `src/components/` | Rutas web y componentes Astro estáticos (0 KB de JS) |
 | `src/islands/` | Preact + Signals: `CatalogFilters`, `BookingGrid`, `LockCheckoutSheet`, `AuthForm`, `admin/*` |

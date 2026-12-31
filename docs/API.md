@@ -39,7 +39,12 @@
 | `403` | `FORBIDDEN` | El usuario no tiene rol (`VENUE_ADMIN`) o no es dueño del recurso. |
 | `404` | `NOT_FOUND` | Recurso (cancha, complejo o reserva) no encontrado. |
 | `409` | `SLOT_ALREADY_TAKEN` | Conflicto de horario detectado por Postgres (`23P01`). |
+| `409` | `RESOURCE_ALREADY_EXISTS` | Ya existe un recurso con los mismos datos (violación `23505`, ej. email duplicado). |
+| `409` | `INVALID_STATE_TRANSITION` | La transición de estado solicitada no existe en la máquina de estados de `reservations` (`docs/DATABASE.md` §4). |
 | `410` | `LOCK_EXPIRED` | El bloqueo temporal de 10 minutos venció antes de confirmar. |
+| `500` | `INTERNAL_SERVER_ERROR` | Error no controlado. El cuerpo nunca incluye stack trace ni detalles internos. |
+
+Un error de negocio (`AppError`) responde siempre el HTTP de su código con el cuerpo estándar: exactamente las claves `error`, `code` y `message`, sin campos adicionales.
 
 ---
 
@@ -59,12 +64,14 @@ Registra un nuevo jugador (o administrador en flujo de onboarding).
     "password": "********"
   }
   ```
+  Todos los campos son obligatorios: `fullName` y `phone` texto no vacío, `email` con formato de email válido y `password` de mínimo 8 caracteres.
 * **Respuesta `201 Created`:** Establece cookie `pp_session` y retorna perfil básico (`id`, `fullName`, `email`, `phone`, `role`).
 
 #### `POST /_api/v1/auth/login`
 Inicia sesión y genera una nueva entrada en `sessions`.
 * **Auth:** Pública
 * **Body:** `{ "email": "carlos@ejemplo.com", "password": "********" }`
+* Ambos campos son obligatorios: `email` con formato de email válido y `password` no vacío.
 * **Respuesta `200 OK`:** Establece cookie `pp_session` y retorna perfil del usuario.
 
 #### `POST /_api/v1/auth/logout`
@@ -195,6 +202,7 @@ Permite al administrador bloquear un horario manualmente (ej. alguien reservó p
     "notes": "Adelantó S/ 50 por Yape"
   }
   ```
+  `startAt` y `endAt` en ISO-8601 y `guestName` (no vacío) son obligatorios; `guestPhone` y `notes` son opcionales (`docs/DATABASE.md` §3 los declara nullable).
 * **Respuesta `201 Created`:** Registro creado en estado `BLOCKED_BY_ADMIN`.
 
 #### `PATCH /_api/v1/admin/fields/:fieldId/pricing`
@@ -207,6 +215,7 @@ Actualiza la tarifa por hora de una cancha y la marca automáticamente como veri
 Permite al administrador cancelar una reserva o liberar un bloqueo manual.
 * **Auth:** Requerida (`VENUE_ADMIN`)
 * **Body:** `{ "status": "CANCELLED", "notes": "Cliente reprogramó" }`
+* `status` es obligatorio y solo admite el valor `"CANCELLED"` (cancelar una reserva o liberar un bloqueo manual); `notes` es opcional.
 * **Respuesta `200 OK`:** Reserva actualizada.
 
 ---
