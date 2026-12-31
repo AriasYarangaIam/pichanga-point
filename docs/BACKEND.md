@@ -34,6 +34,7 @@ src/
 │   │   └── listener.ts             # Cliente pg dedicado para LISTEN/NOTIFY -> SSE Hub
 │   ├── lib/
 │   │   ├── errors.ts               # Clases de error de dominio y mapeador de códigos Postgres
+│   │   ├── schemas.ts              # Esquemas TypeBox compartidos de todos los endpoints
 │   │   ├── password.ts             # Hash y verificación con scrypt
 │   │   ├── session.ts              # Creación, lectura y revocación de cookies pp_session
 │   │   └── time.ts                 # Utilidades UTC <-> America/Lima y formato tstzrange
@@ -157,5 +158,5 @@ Todos los errores pasan por `app.onError(errorHandler)` y garantizan el formato 
 
 ## 8. Reglas de Desarrollo para Agentes de IA
 1. **No crear abstracciones prematuras:** Prohibido crear repositorios genéricos o clases `BaseService`. Cada *slice* usa Kysely directamente.
-2. **Contrato primero:** Ningún endpoint cambia su payload sin actualizar primero su esquema TypeBox y `docs/pichanga-api.md`.
+2. **Contrato primero:** Ningún endpoint cambia su payload sin actualizar primero su esquema TypeBox y `docs/API.md`.
 3. **Autorización explícita:** Todo endpoint bajo `/_api/v1/admin/*` debe verificar tanto el rol `VENUE_ADMIN` como la propiedad del `venue_id` en la query SQL (`WHERE venues.owner_id = user.id`).

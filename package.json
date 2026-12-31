@@ -20,6 +20,7 @@
   },
   "dependencies": {
     "@astrojs/node": "^11.2.3",
+    "@sinclair/typebox": "^0.34.52",
     "astro": "^7.5.5",
     "hono": "^5.0.6",
     "kysely": "^0.29.10",
