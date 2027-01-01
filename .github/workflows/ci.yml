@@ -41,6 +41,11 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      # El health check del servicio postgres habilita este paso solo cuando
+      # PostgreSQL 16 está listo; DATABASE_URL viene del env del job.
+      - name: Generate DB types
+        run: pnpm run db:migrate && pnpm run db:codegen
+
       - name: Typecheck
         run: pnpm run typecheck
 
