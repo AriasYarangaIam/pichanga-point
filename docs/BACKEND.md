@@ -71,6 +71,14 @@ src/
 │           └── field-stream.ts     # Endpoint SSE conectado a listener.ts
 ```
 
+### Contrato del middleware `same-origin` (D5)
+
+`src/server/middleware/same-origin.ts` protege las mutaciones contra CSRF:
+
+* **Métodos protegidos:** `POST`, `PUT`, `PATCH` y `DELETE`. Los métodos seguros `GET`, `HEAD` y `OPTIONS` pasan sin validación.
+* **Origen esperado:** se resuelve en este orden: `APP_ORIGIN` (si está definido y no vacío), `X-Forwarded-Proto` + `X-Forwarded-Host` (detrás de proxy reverso) y, como fallback, `new URL(c.req.url).origin`.
+* **Validación:** la cabecera `Origin` es obligatoria y debe ser igual al origen esperado. Si falta, es `null` o es cruzado, se responde `403 FORBIDDEN` con el cuerpo estándar de `docs/API.md` §2 y **sin ejecutar el handler**.
+
 ---
 
 ## 4. Montaje de Hono dentro de Astro SSR
@@ -115,8 +123,9 @@ export type AppType = typeof routes;
 ### A. Autenticación y Sesiones Stateful
 1. Al hacer `login` o `register`, se genera un token aleatorio de 32 bytes (`crypto.randomBytes(32).toString('hex')`).
 2. En la tabla `sessions` se guarda únicamente el **hash SHA-256** del token, nunca el token en texto plano.
-3. Al navegador se le envía el token original en la cookie `pp_session` con flags: `HttpOnly`, `Secure` (en producción), `SameSite=Lax`, `Path=/`, `Max-Age=2592000` (30 días).
-4. El middleware `auth.ts` hashea la cookie entrante, consulta `sessions JOIN users` verificando `expires_at > NOW()`, y adjunta el usuario al contexto de Hono.
+3. Al navegador se le envía el token original en la cookie `pp_session` con flags: `HttpOnly`, `Secure` (siempre presente, también en local y tests — D2), `SameSite=Lax`, `Path=/`, `Max-Age=2592000` (30 días). Al limpiar la cookie (`logout`) se envía `pp_session=` vacío con `Max-Age=0`.
+4. La fila de `sessions` fija `expires_at = NOW() + 30 días`, alineado con el `Max-Age=2592000` de la cookie (D3).
+5. El middleware `auth.ts` hashea la cookie entrante, consulta `sessions JOIN users` verificando `expires_at > NOW()`, y adjunta el usuario al contexto de Hono.
 
 ### B. Bloqueo Atómico (`lock-slot.ts`) y Manejo de Concurrencia
 1. **Validación de entrada (TypeBox):** Verifica UUID válido y formato ISO-8601 en `startAt` y `endAt`.

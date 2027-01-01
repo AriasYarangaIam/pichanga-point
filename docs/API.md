@@ -65,6 +65,7 @@ Registra un nuevo jugador (o administrador en flujo de onboarding).
   }
   ```
   Todos los campos son obligatorios: `fullName` y `phone` texto no vacío, `email` con formato de email válido y `password` de mínimo 8 caracteres.
+* **Email normalizado (D1):** `register` aplica `trim().toLowerCase()` al email antes de persistirlo y antes de evaluar el `UNIQUE` de `users.email`; el perfil devuelto usa el email normalizado y un duplicado (sin distinguir mayúsculas) responde `409 RESOURCE_ALREADY_EXISTS` (`23505`).
 * **Respuesta `201 Created`:** Establece cookie `pp_session` y retorna perfil básico (`id`, `fullName`, `email`, `phone`, `role`).
 
 #### `POST /_api/v1/auth/login`
@@ -72,6 +73,8 @@ Inicia sesión y genera una nueva entrada en `sessions`.
 * **Auth:** Pública
 * **Body:** `{ "email": "carlos@ejemplo.com", "password": "********" }`
 * Ambos campos son obligatorios: `email` con formato de email válido y `password` no vacío.
+* **Email normalizado (D1):** `login` aplica `trim().toLowerCase()` al email antes de buscar al usuario, por lo que acepta cualquier capitalización del mismo correo.
+* **Credenciales inválidas (D6):** contraseña incorrecta y email inexistente devuelven exactamente la misma respuesta `401 UNAUTHORIZED` (mismo `code` y mismo `message`), sin crear sesión ni revelar si el email existe.
 * **Respuesta `200 OK`:** Establece cookie `pp_session` y retorna perfil del usuario.
 
 #### `POST /_api/v1/auth/logout`
